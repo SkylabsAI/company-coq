@@ -413,6 +413,15 @@ The result matches any symbol in HEADERS, followed by BODY."
   (concat "^[[:blank:]]*\\_<\\(" (regexp-opt headers) "\\)\\_>"
           (when body (concat "\\s-*\\(" body "\\)"))))
 
+(defconst company-coq-definitions-kwds-globfile `("def" "ind" "constr");; add regexp-opt here
+  "Keywords that introduce a definition in a .glob file.")
+
+(defun company-coq-make-headers-regexp-glob (body)
+  "Construct a regexp from HEADERS and BODY.
+The result matches any symbol in HEADERS, followed by BODY."
+  (concat "^[[:blank:]]*\\_<\\(" (regexp-opt company-coq-definitions-kwds-globfile) "\\)\\_> \\([0-9]*\\):\\([0-9]*\\)"
+          (when body (concat "\\s-*\\(" body "\\)"))))
+
 (defconst company-coq-definitions-kwds `("Class" "CoFixpoint" "CoInductive" "Coercion" "Corollary"
                               "Declare Module" "Definition" "Example" "Fact" "Fixpoint"
                               "Function" "Functional Scheme" "Global Instance" "Inductive"
@@ -420,6 +429,7 @@ The result matches any symbol in HEADERS, followed by BODY."
                               "Program Instance" "Program Fixpoint" "Record" "Scheme" "Theorem"
                               "Variant" "with")
   "Keywords that introduce a definition.")
+
 
 (defconst company-coq-definitions-regexp (company-coq-make-headers-regexp company-coq-definitions-kwds
                                                     company-coq-id-regexp)
@@ -2209,9 +2219,12 @@ in that file."
 
 (defun company-coq--loc-from-globfile (globfile glob_relative_fqn)
   "Find qualified char offset of GLOB_RELATIVE_FQN in GLOBFILE. GLOB_RELATIVE_FQN the fully qualified name (fqn) relative to the fqn of the file, except that it is in the globfile format: the last . is replaced by a space"
-  (message "looking for %s in globfile %s containing %s" glob_relative_fqn globfile (f-read-text globfile))
-  17524
-  )
+  (message "looking for %s in globfile %s" glob_relative_fqn globfile)
+  (-when-let* ((globfile-content (f-read-text globfile))
+	       (startindex  (save-match-data
+			      (and (string-match (company-coq-make-headers-regexp-glob glob_relative_fqn) globfile-content)
+				   (match-string-no-properties 2 globfile-content)))))
+    startindex))
 
 (defun company-coq--loc-with-regexp (name cmd-format response-headers)
   "Find location of NAME using CMD-FORMAT and RESPONSE-HEADERS.
