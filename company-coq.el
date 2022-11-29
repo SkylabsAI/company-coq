@@ -70,6 +70,7 @@
 ;; an answer from the prover (company-coq-talking-to-prover).
 
 (require 'cl-lib)       ;; Compatibility
+(require 'f)            ;; File io convenience to open .glob files
 (require 'company)      ;; Autocompletion
 (require 'company-math) ;; Math symbols
 (require 'dash)         ;; -when-let, -if-let, -zip, -keep, etc.
@@ -2208,7 +2209,7 @@ in that file."
 
 (defun company-coq--loc-from-globfile (globfile glob_relative_fqn)
   "Find qualified char offset of GLOB_RELATIVE_FQN in GLOBFILE. GLOB_RELATIVE_FQN the fully qualified name (fqn) relative to the fqn of the file, except that it is in the globfile format: the last . is replaced by a space"
-  (message "looking for %s in globfile %s" glob_relative_fqn globfile)
+  (message "looking for %s in globfile %s containing %s" glob_relative_fqn globfile (f-read-text globfile))
   17524
   )
 
