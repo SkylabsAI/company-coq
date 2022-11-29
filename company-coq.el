@@ -2115,6 +2115,7 @@ for FALLBACK (followed by \\s-*:[^=]) instead.  If the target can
 be found, call CALLBACK with the point where TARGET or FALLBACK
 was found, and the value to be returned."
   (let ((point-pos (company-coq-search-then-scroll-up-1 target fallback)))
+    (message "point-pos is %s" point-pos)
     (if point-pos
         (when (functionp callback)
           (apply callback point-pos))
