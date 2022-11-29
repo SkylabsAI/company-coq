@@ -2195,15 +2195,14 @@ in that file."
   (cl-labels
       ((recs (fqn)
 	     (message "fqn-loc %s" fqn)
-	     (let* ((output (company-coq-ask-prover-swallow-errors (format company-coq-locate-lib-cmd fqn)))
-		    (path (or (and output
-				   (save-match-data
-				     (when (and (string-match company-coq-locate-lib-output-format output)
-						(string-match-p company-coq-compiled-regexp (match-string-no-properties 3 output)))
-				       (cons (match-string-no-properties 2 output) fqn))))
-			      (recs (file-name-sans-extension fqn))))) ;; before recursion, check that the new fqn is smaller, to avoid inf loops
-	       path)
-	     ))
+	     (let* ((output (company-coq-ask-prover-swallow-errors (format company-coq-locate-lib-cmd fqn))))
+	       (or (and output
+			(save-match-data
+			  (when (and (string-match company-coq-locate-lib-output-format output)
+				     (string-match-p company-coq-compiled-regexp (match-string-no-properties 3 output)))
+			    (cons (match-string-no-properties 2 output) fqn))))
+		   (let* ((prefixfqn (file-name-sans-extension fqn)))
+		     (if (< (length prefixfqn) (length fqn)) (recs prefixfqn)))))))
     (recs fqn)));; do if file exists as it was done before
 ;; (replace-regexp-in-string "_build/default" "" (recs fqn) nil 'literal)
 
@@ -2233,12 +2232,16 @@ Returns a cons as specified by `company-coq--locate-name'."
   (-when-let* ((fqn (company-coq--fqn-with-regexp name cmd-format response-headers))
                (loc (company-coq--loc-fully-qualified-name fqn))
 	       (vfile (concat (replace-regexp-in-string "_build/default" "" (car loc) nil 'literal) ".v"))
+	       (vfileb (if (= (buffer-file-name proof-script-buffer) vfile) vfileb vfile))
 	       (globfile (concat (car loc) ".glob"))
 	       (vfile_fqn (cdr loc))
                (short-name (replace-regexp-in-string "\\`.*\\." "" fqn))
 	       (relative_fqn_except_leaf (substring fqn (1+(length vfile_fqn)) (-(1+(length short-name)))))
 	       (glob_relative_fqn (concat relative_fqn_except_leaf " " short-name)))
-    (cons vfile (company-coq--loc-from-globfile globfile glob_relative_fqn))))
+    (cons vfileb (or (company-coq--loc-from-globfile globfile glob_relative_fqn)
+		    (concat (company-coq-make-headers-regexp response-headers)
+			    "\\s-*\\(" (regexp-quote short-name) "\\)\\_>"))
+	  )))
 
 (defun company-coq--loc-symbol (symbol)
   "Find the location of SYMBOL."
