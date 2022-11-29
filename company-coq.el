@@ -2225,7 +2225,7 @@ in that file."
 	       (startindex  (save-match-data
 			      (and (string-match (company-coq-make-headers-regexp-glob glob_relative_fqn) globfile-content)
 				   (match-string-no-properties 2 globfile-content)))))
-    startindex))
+    (string-to-number startindex)))
 
 (defun company-coq--loc-with-regexp (name cmd-format response-headers)
   "Find location of NAME using CMD-FORMAT and RESPONSE-HEADERS.
