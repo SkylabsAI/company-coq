@@ -2229,22 +2229,21 @@ in that file."
 (defun company-coq--loc-with-regexp (name cmd-format response-headers)
   "Find location of NAME using CMD-FORMAT and RESPONSE-HEADERS.
 Returns a cons as specified by `company-coq--locate-name'."
-  (or (-when-let* ((fqn (company-coq--fqn-with-regexp name cmd-format response-headers))
-               (loc (company-coq--loc-fully-qualified-name fqn))
+  (-when-let* ((fqn (company-coq--fqn-with-regexp name cmd-format response-headers))
+	 (short-name (replace-regexp-in-string "\\`.*\\." "" fqn)))
+  (or (-when-let* ((loc (company-coq--loc-fully-qualified-name fqn));; will fail iff the definition is in current file
 	       (vfile (concat (replace-regexp-in-string "_build/default" "" (car loc) nil 'literal) ".v"))
 	       (globfile (concat (car loc) ".glob"))
 	       (vfile_fqn (cdr loc))
-               (short-name (replace-regexp-in-string "\\`.*\\." "" fqn))
 	       (relative_fqn_except_leaf (substring fqn (1+(length vfile_fqn)) (-(1+(length short-name)))))
 	       (glob_relative_fqn (concat relative_fqn_except_leaf " " short-name)))
     (cons vfile (or (company-coq--loc-from-globfile globfile glob_relative_fqn)
 		    (concat (company-coq-make-headers-regexp response-headers)
 			    "\\s-*\\(" (regexp-quote short-name) "\\)\\_>"))
 	  ))
-      (-when-let* ((fqn (company-coq--fqn-with-regexp name cmd-format response-headers))
-             (short-name (replace-regexp-in-string "\\`.*\\." "" fqn)))
-	(cons proof-script-buffer (concat (company-coq-make-headers-regexp response-headers)
-			    "\\s-*\\(" (regexp-quote short-name) "\\)\\_>")))))
+      (cons proof-script-buffer (concat (company-coq-make-headers-regexp response-headers);; only reached if the definition is in current file. see comment in prev. or case
+			    "\\s-*\\(" (regexp-quote short-name) "\\)\\_>"))
+  )))
 
 (defun company-coq--loc-symbol (symbol)
   "Find the location of SYMBOL."
