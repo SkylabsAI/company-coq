@@ -2226,6 +2226,13 @@ in that file."
 				   (match-string-no-properties 2 globfile-content)))))
     (string-to-number startindex)))
 
+(defun glob_relative_fqn (vfile_fqn short-name fqn)
+  "compute the name of this definition as expected to be in the .glob file in the line corresponding to the declartion side. fqn is the fully qualified name (fqn) of this definition. vfile_fqn is the fqn of the .v file corresponding to the .glob file. shortname is the leaf of fqn"
+  (if (string= (concat vfile_fqn "." short-name) fqn)
+      (concat "<> " short-name)
+      (let ((relative_fqn_except_leaf (substring fqn (1+(length vfile_fqn)) (-(1+(length short-name))))))
+	(concat relative_fqn_except_leaf " " short-name))))
+
 (defun company-coq--loc-with-regexp (name cmd-format response-headers)
   "Find location of NAME using CMD-FORMAT and RESPONSE-HEADERS.
 Returns a cons as specified by `company-coq--locate-name'."
@@ -2235,9 +2242,8 @@ Returns a cons as specified by `company-coq--locate-name'."
 	       (vfile (concat (replace-regexp-in-string "_build/default" "" (car loc) nil 'literal) ".v"))
 	       (globfile (concat (car loc) ".glob"))
 	       (vfile_fqn (cdr loc))
-	       (relative_fqn_except_leaf (substring fqn (1+(length vfile_fqn)) (-(1+(length short-name)))))
-	       (glob_relative_fqn (concat relative_fqn_except_leaf " " short-name)))
-    (cons vfile (or (company-coq--loc-from-globfile globfile glob_relative_fqn)
+	       (glob_name (glob_relative_fqn vfile_fqn short-name fqn)))
+    (cons vfile (or (company-coq--loc-from-globfile globfile glob_name)
 		    (concat (company-coq-make-headers-regexp response-headers)
 			    "\\s-*\\(" (regexp-quote short-name) "\\)\\_>"))
 	  ))
