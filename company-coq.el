@@ -2230,7 +2230,7 @@ in that file."
   "compute the name of this definition as expected to be in the .glob file in the line corresponding to the declartion side. fqn is the fully qualified name (fqn) of this definition. vfile_fqn is the fqn of the .v file corresponding to the .glob file. shortname is the leaf of fqn"
   (if (string= (concat vfile_fqn "." short-name) fqn)
       (concat "<> " short-name)
-      (let ((relative_fqn_except_leaf (substring fqn (1+(length vfile_fqn)) (-(1+(length short-name))))))
+      (let ((relative_fqn_except_leaf (substring fqn (1+(length vfile_fqn)) (-(1+(length short-name))))));; the middle part of fqn excluding the fully qualified name for the file and excluding the leaf
 	(concat relative_fqn_except_leaf " " short-name))))
 
 (defun company-coq--loc-with-regexp (name cmd-format response-headers)
