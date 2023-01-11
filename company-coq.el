@@ -2233,13 +2233,14 @@ in that file."
       (let ((relative_fqn_except_leaf (substring fqn (1+(length vfile_fqn)) (-(1+(length short-name))))));; the middle part of fqn excluding the fully qualified name for the file and excluding the leaf
 	(concat relative_fqn_except_leaf " " short-name))))
 
-(defun company-coq--loc-fqn-with-regexp (fqn short-name regexp)
+(defun company-coq--loc-fqn-with-regexp (fqn regexp)
   "Find location of NAME using CMD-FORMAT and RESPONSE-HEADERS.
 Returns a cons as specified by `company-coq--locate-name'."
   (or (-when-let* ((loc (company-coq--loc-fully-qualified-name fqn));; will fail iff the definition is in current file
 	       (vfile (concat (replace-regexp-in-string "_build/default" "" (car loc) nil 'literal) ".v"))
 	       (globfile (concat (car loc) ".glob"))
 	       (vfile_fqn (cdr loc))
+	       (short-name (replace-regexp-in-string "\\`.*\\." "" fqn))
 	       (glob_name (glob_relative_fqn vfile_fqn short-name fqn)))
     (cons vfile (or (company-coq--loc-from-globfile globfile glob_name)
 		    regexp)
@@ -2254,13 +2255,12 @@ Returns a cons as specified by `company-coq--locate-name'."
 	       (short-name (replace-regexp-in-string "\\`.*\\." "" fqn)))
     (company-coq--loc-fqn-with-regexp
      fqn
-     short-name
      (concat (company-coq-make-headers-regexp response-headers)
 	     "\\s-*\\(" (regexp-quote short-name) "\\)\\_>"))))
 
 (defun company-coq--loc-symbol (symbol)
   "Find the location of SYMBOL."
-  (company-coq--loc-with-regexp symbol "Locate %s." `("Notation" "Constant" "Constructor",@company-coq-definitions-kwds)))
+  (company-coq--loc-with-regexp symbol "Locate %s." `("Notation" "Constant",@company-coq-definitions-kwds)))
 
 (defun company-coq--loc-tactic (tactic)
   "Find the location of TACTIC."
@@ -2269,11 +2269,14 @@ Returns a cons as specified by `company-coq--locate-name'."
 (defun company-coq--loc-constructor (constructor)
   "Find the location of CONSTRUCTOR."
   ;; First check if CONSTRUCTOR is indeed a constructor
-  (when (company-coq--fqn-with-regexp constructor "Locate %s." '("Constructor"))
-    ;; Then obtain its parent type using Print
-    (-when-let* ((parent (company-coq--fqn-with-regexp
-                          constructor "Print %s." '("Inductive" "CoInductive" "Variant"))))
-      (company-coq--loc-with-regexp parent "Locate %s." '("Inductive")))))
+  (-when-let* ((fqn (company-coq--fqn-with-regexp constructor "Locate %s." '("Constructor")))
+	       (itype (company-coq--fqn-with-regexp
+                       constructor "Print %s." '("Inductive" "CoInductive" "Variant"))))
+    (company-coq--loc-fqn-with-regexp
+     fqn
+     (concat (company-coq-make-headers-regexp '("Inductive" "CoInductive" "Variant"))
+	     "\\s-*\\(" (regexp-quote itype) "\\)\\_>"));; it is hard to find the declaration of a constructor because there is no leading marker unlike declaration of Inductives. so we locate the inductive. of course, if the .glob file is available, this is ignored anyway
+    ))
 
 (defun company-coq--loc-field (field)
   "Find the location of FIELD (from a record)."
@@ -2382,7 +2385,7 @@ Interactively, use the identifier at point."
   (unless fqn-functions
     (setq fqn-functions (list #'company-coq--loc-module #'company-coq--loc-tactic
                               #'company-coq--loc-field #'company-coq--loc-symbol
-;;                              #'company-coq--loc-constructor
+                              #'company-coq--loc-constructor
 			      )))
   (company-coq-locate-internal name fqn-functions #'company-coq-jump-to-definition-1 t))
 
