@@ -2233,27 +2233,34 @@ in that file."
       (let ((relative_fqn_except_leaf (substring fqn (1+(length vfile_fqn)) (-(1+(length short-name))))));; the middle part of fqn excluding the fully qualified name for the file and excluding the leaf
 	(concat relative_fqn_except_leaf " " short-name))))
 
-(defun company-coq--loc-with-regexp (name cmd-format response-headers)
+(defun company-coq--loc-fqn-with-regexp (fqn short-name regexp)
   "Find location of NAME using CMD-FORMAT and RESPONSE-HEADERS.
 Returns a cons as specified by `company-coq--locate-name'."
-  (-when-let* ((fqn (company-coq--fqn-with-regexp name cmd-format response-headers))
-	 (short-name (replace-regexp-in-string "\\`.*\\." "" fqn)))
   (or (-when-let* ((loc (company-coq--loc-fully-qualified-name fqn));; will fail iff the definition is in current file
 	       (vfile (concat (replace-regexp-in-string "_build/default" "" (car loc) nil 'literal) ".v"))
 	       (globfile (concat (car loc) ".glob"))
 	       (vfile_fqn (cdr loc))
 	       (glob_name (glob_relative_fqn vfile_fqn short-name fqn)))
     (cons vfile (or (company-coq--loc-from-globfile globfile glob_name)
-		    (concat (company-coq-make-headers-regexp response-headers)
-			    "\\s-*\\(" (regexp-quote short-name) "\\)\\_>"))
+		    regexp)
 	  ))
-      (cons proof-script-buffer (concat (company-coq-make-headers-regexp response-headers);; only reached if the definition is in current file. see comment in prev. or case
-			    "\\s-*\\(" (regexp-quote short-name) "\\)\\_>"))
-  )))
+      (cons proof-script-buffer regexp)
+  ))
+
+(defun company-coq--loc-with-regexp (name cmd-format response-headers)
+  "Find location of NAME using CMD-FORMAT and RESPONSE-HEADERS.
+Returns a cons as specified by `company-coq--locate-name'."
+  (-when-let* ((fqn (company-coq--fqn-with-regexp name cmd-format response-headers))
+	       (short-name (replace-regexp-in-string "\\`.*\\." "" fqn)))
+    (company-coq--loc-fqn-with-regexp
+     fqn
+     short-name
+     (concat (company-coq-make-headers-regexp response-headers)
+	     "\\s-*\\(" (regexp-quote short-name) "\\)\\_>"))))
 
 (defun company-coq--loc-symbol (symbol)
   "Find the location of SYMBOL."
-  (company-coq--loc-with-regexp symbol "Locate %s." `("Notation" "Constant" "Constructor" ,@company-coq-definitions-kwds)))
+  (company-coq--loc-with-regexp symbol "Locate %s." `("Notation" "Constant" "Constructor",@company-coq-definitions-kwds)))
 
 (defun company-coq--loc-tactic (tactic)
   "Find the location of TACTIC."
