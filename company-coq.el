@@ -2253,7 +2253,7 @@ Returns a cons as specified by `company-coq--locate-name'."
 
 (defun company-coq--loc-symbol (symbol)
   "Find the location of SYMBOL."
-  (company-coq--loc-with-regexp symbol "Locate %s." `("Notation" "Constant" ,@company-coq-definitions-kwds)))
+  (company-coq--loc-with-regexp symbol "Locate %s." `("Notation" "Constant" "Constructor" ,@company-coq-definitions-kwds)))
 
 (defun company-coq--loc-tactic (tactic)
   "Find the location of TACTIC."
@@ -2375,7 +2375,8 @@ Interactively, use the identifier at point."
   (unless fqn-functions
     (setq fqn-functions (list #'company-coq--loc-module #'company-coq--loc-tactic
                               #'company-coq--loc-field #'company-coq--loc-symbol
-                              #'company-coq--loc-constructor)))
+;;                              #'company-coq--loc-constructor
+			      )))
   (company-coq-locate-internal name fqn-functions #'company-coq-jump-to-definition-1 t))
 
 (defun company-coq-make-title-line (face &optional skip-space)
