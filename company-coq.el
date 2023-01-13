@@ -2260,7 +2260,7 @@ Returns a cons as specified by `company-coq--locate-name'."
 
 (defun company-coq--loc-symbol (symbol)
   "Find the location of SYMBOL."
-  (company-coq--loc-with-regexp symbol "Locate %s." `("Notation" "Constant",@company-coq-definitions-kwds)))
+  (company-coq--loc-with-regexp symbol "Locate %s." `("Notation",@company-coq-definitions-kwds)))
 
 (defun company-coq--loc-tactic (tactic)
   "Find the location of TACTIC."
@@ -2275,6 +2275,17 @@ Returns a cons as specified by `company-coq--locate-name'."
     (company-coq--loc-fqn-with-regexp
      fqn
      (concat (company-coq-make-headers-regexp '("Inductive" "CoInductive" "Variant"))
+	     "\\s-*\\(" (regexp-quote itype) "\\)\\_>"));; it is hard to find the declaration of a constructor because there is no leading marker unlike declaration of Inductives. so we locate the inductive. of course, if the .glob file is available, this is ignored anyway
+    ))
+
+(defun company-coq--loc-constant-or-spec (constructor)
+  "Find the location of a constant (including specs)."
+  (-when-let* ((fqn (company-coq--fqn-with-regexp constructor "Locate %s." '("Constant"))))
+    (company-coq--loc-fqn-with-regexp
+     fqn
+     (concat "\\(" (company-coq-make-headers-regexp `(@company-coq-definitions-kwds)) "|"
+	     "Specify" "\\s-*" "\"[^\"]+\"" "\\s-*" "as" "\\s-*"
+	     "\\)"
 	     "\\s-*\\(" (regexp-quote itype) "\\)\\_>"));; it is hard to find the declaration of a constructor because there is no leading marker unlike declaration of Inductives. so we locate the inductive. of course, if the .glob file is available, this is ignored anyway
     ))
 
@@ -2386,6 +2397,7 @@ Interactively, use the identifier at point."
     (setq fqn-functions (list #'company-coq--loc-module #'company-coq--loc-tactic
                               #'company-coq--loc-field #'company-coq--loc-symbol
                               #'company-coq--loc-constructor
+                              #'company-coq--loc-constant-or-spec
 			      )))
   (company-coq-locate-internal name fqn-functions #'company-coq-jump-to-definition-1 t))
 
