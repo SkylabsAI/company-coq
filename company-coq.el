@@ -2283,10 +2283,10 @@ Returns a cons as specified by `company-coq--locate-name'."
   (-when-let* ((fqn (company-coq--fqn-with-regexp constructor "Locate %s." '("Constant"))))
     (company-coq--loc-fqn-with-regexp
      fqn
-     (concat "\\(" (company-coq-make-headers-regexp `(@company-coq-definitions-kwds)) "|"
+     (concat "\\("
 	     "Specify" "\\s-*" "\"[^\"]+\"" "\\s-*" "as" "\\s-*"
 	     "\\)"
-	     "\\s-*\\(" (regexp-quote itype) "\\)\\_>"));; it is hard to find the declaration of a constructor because there is no leading marker unlike declaration of Inductives. so we locate the inductive. of course, if the .glob file is available, this is ignored anyway
+	     "\\s-*\\(" (regexp-quote constructor) "\\)\\_>"))
     ))
 
 (defun company-coq--loc-field (field)
