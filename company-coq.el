@@ -420,7 +420,7 @@ The result matches any symbol in HEADERS, followed by BODY."
   "Construct a regexp from HEADERS and BODY.
 The result matches any symbol in HEADERS, followed by BODY."
   (concat "^[[:blank:]]*\\_<\\(" (regexp-opt company-coq-definitions-kwds-globfile) "\\)\\_> \\([0-9]*\\):\\([0-9]*\\)"
-          (when body (concat "\\s-*\\(" body "\\)"))))
+          (when body (concat "\\s-*\\(" body "[^a-zA-Zα-ωΑ-Ω0-9_']" "\\)"))))
 
 (defconst company-coq-definitions-kwds `("Class" "CoFixpoint" "CoInductive" "Coercion" "Corollary"
                               "Declare Module" "Definition" "Example" "Fact" "Fixpoint"
