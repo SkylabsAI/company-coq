@@ -413,7 +413,7 @@ The result matches any symbol in HEADERS, followed by BODY."
   (concat "^[[:blank:]]*\\_<\\(" (regexp-opt headers) "\\)\\_>"
           (when body (concat "\\s-*\\(" body "\\)"))))
 
-(defconst company-coq-definitions-kwds-globfile `("def" "ind" "constr" "prf");; add regexp-opt here
+(defconst company-coq-definitions-kwds-globfile `("def" "ind" "constr" "prf" "ax");; add regexp-opt here
   "Keywords that introduce a definition in a .glob file.")
 
 (defun company-coq-make-headers-regexp-glob (body)
