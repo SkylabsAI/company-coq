@@ -2224,7 +2224,7 @@ in that file."
 	       (startindex  (save-match-data
 			      (and (string-match (company-coq-make-headers-regexp-glob glob_relative_fqn) globfile-content)
 				   (match-string-no-properties 2 globfile-content)))))
-    (string-to-number startindex)))
+    (position-bytes (string-to-number startindex))))
 
 (defun glob_relative_fqn (vfile_fqn short-name fqn)
   "compute the name of this definition as expected to be in the .glob file in the line corresponding to the declartion side. fqn is the fully qualified name (fqn) of this definition. vfile_fqn is the fqn of the .v file corresponding to the .glob file. shortname is the leaf of fqn"
