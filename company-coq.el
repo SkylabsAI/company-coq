@@ -2233,11 +2233,18 @@ in that file."
       (let ((relative_fqn_except_leaf (substring fqn (1+(length vfile_fqn)) (-(1+(length short-name))))));; the middle part of fqn excluding the fully qualified name for the file and excluding the leaf
 	(concat relative_fqn_except_leaf " " short-name))))
 
+(defun dune_build_dir_to_src (fname)
+  "Replace occurrences of '_build/default' in FNAME. If the resultant file exists, return it, otherwise return FNAME."
+  (let ((result (replace-regexp-in-string "_build/default" "" fname)))
+    (if (file-exists-p result)
+        result
+      fname)))
+
 (defun company-coq--loc-fqn-with-regexp (fqn regexp)
   "Find location of NAME using CMD-FORMAT and RESPONSE-HEADERS.
 Returns a cons as specified by `company-coq--locate-name'."
   (or (-when-let* ((loc (company-coq--loc-fully-qualified-name fqn));; will fail iff the definition is in current file
-	       (vfile (concat (replace-regexp-in-string "_build/default" "" (car loc) nil 'literal) ".v"))
+	       (vfile (dune_build_dir_to_src (concat (car loc) ".v")))
 	       (globfile (concat (car loc) ".glob"))
 	       (vfile_fqn (cdr loc))
 	       (short-name (replace-regexp-in-string "\\`.*\\." "" fqn))
@@ -2306,7 +2313,7 @@ Returns a cons as specified by `company-coq--locate-name'."
   (let ((candidates (company-coq-candidates-modules module)))
     (cl-loop for candidate in candidates
              when (string= module candidate)
-             thereis (cons (replace-regexp-in-string "_build/default" "" (company-coq-get-prop 'location candidate) nil 'literal) nil))))
+             thereis (cons (dune_build_dir_to_src (company-coq-get-prop 'location candidate)) nil))))
 
 (defun company-coq--maybe-complain-docs-not-found (interactive-p doc-type name)
   "If INTERACTIVE-P, complain that do DOC-TYPE was found for NAME."
