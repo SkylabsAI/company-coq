@@ -427,7 +427,7 @@ The result matches any symbol in HEADERS, followed by BODY."
                               "Function" "Functional Scheme" "Global Instance" "Inductive"
                               "Instance" "Lemma" "Let" "Ltac" "Program" "Program Definition"
                               "Program Instance" "Program Fixpoint" "Record" "Scheme" "Theorem"
-                              "Variant" "with")
+                              "Variant" "with" "Hypothesis")
   "Keywords that introduce a definition.")
 
 
@@ -2194,7 +2194,7 @@ in that file."
 (defun company-coq--loc-fully-qualified-name (fqn)
   (cl-labels
       ((recs (fqn)
-	     (message "fqn-loc %s" fqn)
+;;	     (message "fqn-loc %s" fqn)
 	     (let* ((output (company-coq-ask-prover-swallow-errors (format company-coq-locate-lib-cmd fqn))))
 	       (or (and output
 			(save-match-data
