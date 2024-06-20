@@ -425,7 +425,7 @@ The result matches any symbol in HEADERS, followed by BODY."
 (defconst company-coq-definitions-kwds `("Class" "CoFixpoint" "CoInductive" "Coercion" "Corollary"
                               "Declare Module" "Definition" "Example" "Fact" "Fixpoint"
                               "Function" "Functional Scheme" "Global Instance" "Inductive"
-                              "Instance" "Lemma" "Let" "Ltac" "Program" "Program Definition"
+                              "Instance" "Lemma" "Let" "Ltac" "Ltac2" "Ltac2 rec" "Program" "Program Definition"
                               "Program Instance" "Program Fixpoint" "Record" "Scheme" "Theorem"
                               "Variant" "with" "Hypothesis")
   "Keywords that introduce a definition.")
